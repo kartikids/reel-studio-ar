@@ -7,11 +7,11 @@
     "font_file": "../../assets/fonts/Cairo.ttf",
     "font_size": 66,
     "card_bottom": 430,
-    "watermark": "ARCH AMIRA DESIGNS"
+    "card_style": "clean",
+    "clean_font_size": 92
   },
   "voice": {
-    "voice": "ar-EG-SalmaNeural",
-    "rate": "+8%",
+    "preset": "salma-warm",
     "gap": 0.16,
     "tail": 0.45
   },
