@@ -5,15 +5,15 @@
   "fps": 30,
   "brand": {
     "font_file": "../../assets/fonts/Cairo.ttf",
-    "font_size": 76,
+    "font_size": 66,
     "card_bottom": 430,
     "watermark": "ARCH AMIRA DESIGNS"
   },
   "voice": {
     "voice": "ar-EG-SalmaNeural",
-    "rate": "+12%",
-    "gap": 0.14,
-    "tail": 0.4
+    "rate": "+8%",
+    "gap": 0.16,
+    "tail": 0.45
   },
   "scenes": [
     {
