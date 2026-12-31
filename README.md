@@ -30,6 +30,10 @@ pip install -r requirements.txt
 python -m reelstudio doctor     # يتأكد إن كل حاجة متسطّبة
 ```
 
+## شكل الناتج
+
+![مثال: كابشن عربي محروق على خلفية البراند](docs/preview.jpg)
+
 ## البداية السريعة
 
 ```bash
