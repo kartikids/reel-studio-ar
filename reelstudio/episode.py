@@ -37,6 +37,8 @@ def load(path):
     with open(path, encoding="utf-8") as fh:
         raw = json.load(fh)
     ep = _merge(DEFAULTS, raw)
+    from .voices import resolve as resolve_voice
+    ep["voice"] = resolve_voice(ep.get("voice"))
     base = os.path.dirname(os.path.abspath(path))
     for key in ("font_file",):
         p = ep["brand"].get(key)
