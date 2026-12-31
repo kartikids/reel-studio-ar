@@ -1,0 +1,38 @@
+{
+  "title": "كرسي الهدوم",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "brand": {
+    "font_file": "../../assets/fonts/Cairo.ttf",
+    "font_size": 76,
+    "card_bottom": 430,
+    "watermark": "ARCH AMIRA DESIGNS"
+  },
+  "voice": {
+    "voice": "ar-EG-SalmaNeural",
+    "rate": "+12%",
+    "gap": 0.14,
+    "tail": 0.4
+  },
+  "scenes": [
+    {
+      "text": "واحد: افصلي اللي بتلبسيه"
+    },
+    {
+      "text": "وعلقيه او طبقيه ف مكانه."
+    },
+    {
+      "text": "اتنين: اللي مش لبستيه من سنة"
+    },
+    {
+      "text": "حطيه في كيس واتبرعي بيه."
+    },
+    {
+      "text": "وبكده عرفتي اللي انتي عايزاه"
+    },
+    {
+      "text": "وانا رجعت فاضي."
+    }
+  ]
+}
