@@ -10,6 +10,7 @@ import os
 import subprocess
 
 from .util import probe_duration
+from .voices import POST
 
 DEFAULT_VOICE = "ar-EG-SalmaNeural"
 
@@ -42,7 +43,22 @@ def trim_silence(path, threshold="-50dB"):
     return probe_duration(path)
 
 
-def synthesize(text, out_path, voice=DEFAULT_VOICE, rate="+0%", pitch="+0Hz", volume="+0%", trim=True):
+def apply_post(path, chain):
+    """Run an ffmpeg post chain (EQ / compression / room) over a clip in place."""
+    if not chain:
+        return path
+    tmp = path + ".post.mp3"
+    p = subprocess.run([
+        "ffmpeg", "-y", "-i", path, "-af", POST[chain] if chain in POST else chain,
+        "-c:a", "libmp3lame", "-q:a", "2", tmp,
+    ], capture_output=True, text=True)
+    if p.returncode == 0 and os.path.exists(tmp) and os.path.getsize(tmp) > 512:
+        os.replace(tmp, path)
+    return path
+
+
+def synthesize(text, out_path, voice=DEFAULT_VOICE, rate="+0%", pitch="+0Hz", volume="+0%",
+               trim=True, post=None):
     """Write `text` as speech to `out_path`; return the audio duration in seconds."""
     text = (text or "").strip()
     if not text:
@@ -52,4 +68,5 @@ def synthesize(text, out_path, voice=DEFAULT_VOICE, rate="+0%", pitch="+0Hz", vo
         raise RuntimeError("TTS produced no audio for: %s" % text[:40])
     if trim:
         trim_silence(out_path)
+    apply_post(out_path, post)
     return probe_duration(out_path)
