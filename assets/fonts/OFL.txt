@@ -1,0 +1,2 @@
+Cairo font - Copyright 2016 The Cairo Project Authors (https://github.com/googlefonts/cairo)
+Licensed under the SIL Open Font License, Version 1.1. Full text: https://openfontlicense.org
