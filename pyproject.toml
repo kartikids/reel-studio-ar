@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reel-studio-ar"
+version = "0.1.0"
+description = "Turn an Arabic script into a ready-to-post vertical reel: Egyptian-Arabic voiceover, correctly shaped burned-in Arabic captions, scene assembly."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = ["edge-tts>=7.0.0"]
+
+[project.scripts]
+reelstudio = "reelstudio.cli:main"
+
+[tool.setuptools]
+packages = ["reelstudio"]
