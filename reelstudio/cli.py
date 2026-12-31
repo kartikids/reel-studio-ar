@@ -30,7 +30,8 @@ def _scene_plan(ep, workdir, keep_voice=True):
         text = sc["text"].strip()
         wav = os.path.join(audio_dir, "line-%02d.mp3" % i)
         dur = synthesize(text, wav, voice=voice.get("voice", DEFAULT_VOICE),
-                         rate=voice.get("rate", "+0%"), pitch=voice.get("pitch", "+0Hz"))
+                         rate=voice.get("rate", "+0%"), pitch=voice.get("pitch", "+0Hz"),
+                         post=voice.get("post"))
         scene_dur = dur + gap + float(sc.get("hold", 0.0))
         if i == len(scenes) - 1:
             scene_dur += tail
