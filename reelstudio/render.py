@@ -80,29 +80,23 @@ body:after{content:"";position:absolute;inset:44px;border:2px solid %(accent)s;o
 </style></head><body></body></html>""" % dict(font=font_css, w=width, h=height, bg=bg, bg2=bg2, accent=accent)
 
 
-def caption_html(text, brand, width, height, progress=0.0, counter=None):
-    """One transparent 1080x1920 overlay: caption card + gold frame + progress bar."""
-    ink = brand.get("ink", "#4A2E1B")
-    accent = brand.get("accent", "#C9A227")
-    card_bg = brand.get("card_bg", "rgba(255,250,240,.94)")
-    size = brand.get("font_size", 74)
-    weight = brand.get("font_weight", 800)
-    bottom = brand.get("card_bottom", 430)
-    watermark = brand.get("watermark", "")
-    font_css = _font_face(brand)
-    family = brand.get("font_family", "Cairo")
-    wm_html = ""
-    if watermark:
-        wm_html = ('<div class="wm">%s</div>' % watermark)
-    counter_html = ""
-    if counter:
-        counter_html = '<div class="counter">%s</div>' % counter
-    bar_w = max(0.0, min(1.0, progress)) * 100
-    return """<!doctype html><html><head><meta charset="utf-8"><style>
-%(font)s
+CLEAN_CSS = """
 html,body{margin:0;width:%(w)dpx;height:%(h)dpx;background:transparent;overflow:hidden;}
 *{box-sizing:border-box;}
-.frame{position:absolute;inset:44px;border:2px solid %(accent)s;opacity:.75;border-radius:6px;}
+.wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  padding:0 90px 240px;}
+.line{font-family:%(family)s,sans-serif;color:%(ink)s;font-size:%(size)dpx;
+  line-height:1.42;text-align:center;direction:rtl;font-weight:%(weight)d;
+  text-shadow:0 2px 0 rgba(255,255,255,.35);}
+.track{position:absolute;left:90px;right:90px;bottom:210px;height:3px;
+  background:rgba(74,46,27,.14);border-radius:2px;}
+.fill{height:3px;background:%(accent)s;border-radius:2px;width:%(bar).2f%%;}
+.frame{position:absolute;inset:40px;border:1px solid %(accent)s;opacity:.35;}
+"""
+
+CARD_CSS = """
+html,body{margin:0;width:%(w)dpx;height:%(h)dpx;background:transparent;overflow:hidden;}
+*{box-sizing:border-box;}
 .card{position:absolute;left:64px;right:64px;bottom:%(bottom)dpx;
   background:%(card_bg)s;border:2px solid %(accent)s;border-radius:30px;
   padding:46px 44px 52px;font-family:%(family)s,sans-serif;color:%(ink)s;
@@ -114,13 +108,45 @@ html,body{margin:0;width:%(w)dpx;height:%(h)dpx;background:transparent;overflow:
   font-size:26px;color:%(accent)s;opacity:.9;letter-spacing:2px;direction:ltr;font-weight:700;}
 .track{position:absolute;left:64px;right:64px;bottom:340px;height:6px;background:rgba(74,46,27,.16);border-radius:3px;}
 .fill{height:6px;background:%(accent)s;border-radius:3px;width:%(bar).2f%%;}
-</style></head><body>
-<div class="frame"></div>
-%(wm)s
-%(counter)s
-<div class="card">%(text)s</div>
-<div class="track"><div class="fill"></div></div>
-</body></html>""" % dict(font=font_css, w=width, h=height, ink=ink, accent=accent, card_bg=card_bg,
-                         size=size, weight=weight, bottom=bottom, family=family,
-                         bar=bar_w, wm=wm_html, counter=counter_html,
-                         text=text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+.frame{position:absolute;inset:44px;border:2px solid %(accent)s;opacity:.75;border-radius:6px;}
+"""
+
+
+def caption_html(text, brand, width, height, progress=0.0, counter=None):
+    """One transparent 1080x1920 overlay.
+
+    style="clean" (default): large centred text straight on the brand background,
+    thin gold progress bar, nothing else.
+    style="card": caption in a cream card, with optional watermark and counter.
+    """
+    style = brand.get("card_style", "clean")
+    ink = brand.get("ink", "#4A2E1B")
+    accent = brand.get("accent", "#C9A227")
+    font_css = _font_face(brand)
+    family = brand.get("font_family", "Cairo")
+    bar = max(0.0, min(1.0, progress)) * 100
+    body = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+    if style == "clean":
+        size = brand.get("clean_font_size", brand.get("font_size", 88))
+        weight = brand.get("font_weight", 800)
+        css = CLEAN_CSS % dict(w=width, h=height, ink=ink, accent=accent, family=family,
+                               size=size, weight=weight, bar=bar)
+        frame = '<div class="frame"></div>' if brand.get("frame", False) else ""
+        return ("<!doctype html><html><head><meta charset=\"utf-8\"><style>%s%s</style></head><body>"
+                "%s<div class=\"wrap\"><div class=\"line\">%s</div></div>"
+                "<div class=\"track\"><div class=\"fill\"></div></div></body></html>"
+                % (font_css, css, frame, body))
+
+    card_bg = brand.get("card_bg", "rgba(255,250,240,.94)")
+    size = brand.get("font_size", 74)
+    weight = brand.get("font_weight", 800)
+    bottom = brand.get("card_bottom", 430)
+    wm_html = '<div class="wm">%s</div>' % brand["watermark"] if brand.get("watermark") else ""
+    counter_html = '<div class="counter">%s</div>' % counter if counter else ""
+    css = CARD_CSS % dict(w=width, h=height, ink=ink, accent=accent, card_bg=card_bg, family=family,
+                          size=size, weight=weight, bottom=bottom, bar=bar)
+    return ("<!doctype html><html><head><meta charset=\"utf-8\"><style>%s%s</style></head><body>"
+            "<div class=\"frame\"></div>%s%s<div class=\"card\">%s</div>"
+            "<div class=\"track\"><div class=\"fill\"></div></div></body></html>"
+            % (font_css, css, wm_html, counter_html, body))
